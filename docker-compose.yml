@@ -1,0 +1,36 @@
+# docker-compose.yml — Produção (EasyPanel)
+#
+# O EasyPanel gerencia o Traefik e o domínio pela aba "Domínios" do serviço —
+# não precisa de labels do Traefik nem de rede externa "web".
+#
+# Variáveis — configurar na aba "Ambiente" do EasyPanel:
+#   SUPABASE_URL, SUPABASE_SERVICE_KEY, SUPABASE_ANON_KEY
+#   WAHA_BASE_URL, WAHA_API_KEY
+#   MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET
+#   API_SECRET_KEY, FRONTEND_URL
+
+version: "3.9"
+
+services:
+  psicoflowz-api:
+    build: .
+    container_name: psicoflowz-api
+    restart: unless-stopped
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      WAHA_BASE_URL: ${WAHA_BASE_URL}
+      WAHA_API_KEY: ${WAHA_API_KEY}
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN}
+      MP_WEBHOOK_SECRET: ${MP_WEBHOOK_SECRET}
+      API_SECRET_KEY: ${API_SECRET_KEY}
+      FRONTEND_URL: ${FRONTEND_URL}
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
